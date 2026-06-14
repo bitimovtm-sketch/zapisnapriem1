@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АвтоСервис — Запись онлайн</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #f5f5f3; --surface: #fff; --border: #e5e5e2;
+  --border-strong: #d0d0cc; --text: #1a1a18; --text-muted: #6b6b66;
+  --text-hint: #9b9b96; --accent: #e84525; --accent-hover: #c73a1e;
+  --accent-light: #fdf0ee; --success: #1a7a4a; --success-bg: #edf7f2;
+  --warning: #92540a; --warning-bg: #fef6ec; --info: #1a5fa8; --info-bg: #eef4fd;
+  --radius: 10px; --radius-sm: 6px;
+}
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:15px; line-height:1.5; }
+
+/* NAV */
+.nav { background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:56px; position:sticky; top:0; z-index:100; }
+.nav-brand { font-weight:600; font-size:16px; }
+.nav-brand span { color:var(--accent); }
+.nav-tabs { display:flex; gap:4px; }
+.nav-tab { padding:6px 16px; border-radius:var(--radius-sm); border:none; background:transparent; font-size:14px; font-family:'Inter',sans-serif; cursor:pointer; color:var(--text-muted); font-weight:500; transition:all .15s; }
+.nav-tab:hover { background:var(--bg); color:var(--text); }
+.nav-tab.active { background:var(--accent); color:white; }
+.nav-badge { display:none; background:var(--accent); color:white; font-size:11px; font-weight:600; min-width:18px; height:18px; border-radius:9px; padding:0 5px; margin-left:6px; align-items:center; justify-content:center; }
+
+/* PAGES */
+.page { display:none; } .page.active { display:block; }
+
+/* CLIENT */
+.client-hero { background:var(--surface); border-bottom:1px solid var(--border); padding:40px 24px; text-align:center; }
+.client-hero h1 { font-size:28px; font-weight:600; margin-bottom:8px; }
+.client-hero h1 span { color:var(--accent); }
+.client-hero p { color:var(--text-muted); }
+.info-strips { max-width:560px; margin:24px auto 0; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:0 24px; }
+.info-strip { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; text-align:center; }
+.info-strip .ico { font-size:18px; margin-bottom:4px; }
+.info-strip strong { display:block; font-size:13px; font-weight:600; margin-bottom:2px; }
+.info-strip span { font-size:12px; color:var(--text-muted); }
+
+.form-container { max-width:560px; margin:24px auto 40px; padding:0 24px; }
+.form-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:28px; }
+.form-section-title { font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin:24px 0 14px; padding-top:24px; border-top:1px solid var(--border); }
+.form-section-title:first-child { margin-top:0; padding-top:0; border-top:none; }
+.form-row { margin-bottom:14px; }
+.form-row label { display:block; font-size:13px; font-weight:500; color:var(--text-muted); margin-bottom:5px; }
+.form-row input, .form-row select, .form-row textarea { width:100%; padding:10px 14px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); font-family:'Inter',sans-serif; font-size:15px; color:var(--text); background:var(--surface); outline:none; -webkit-appearance:none; transition:border-color .15s; }
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(232,69,37,.08); }
+.form-row textarea { resize:vertical; min-height:72px; }
+.form-two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* SLOTS */
+.slots-wrap { margin-top:6px; }
+.slots-loading { color:var(--text-muted); font-size:13px; padding:8px 0; }
+.slots-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.slot-btn { padding:10px 6px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); background:var(--surface); font-family:'Inter',sans-serif; font-size:13px; font-weight:500; cursor:pointer; text-align:center; transition:all .15s; color:var(--text); }
+.slot-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+.slot-btn.selected { background:var(--accent); color:white; border-color:var(--accent); }
+.slot-btn:disabled { background:var(--bg); color:var(--text-hint); cursor:not-allowed; text-decoration:line-through; }
+.slot-sub { font-size:10px; display:block; margin-top:2px; opacity:.7; }
+.slot-hint { font-size:12px; color:var(--text-muted); margin-top:8px; }
+.slots-empty { font-size:13px; color:var(--warning); padding:8px 0; }
+
+.btn-submit { width:100%; padding:13px; background:var(--accent); color:white; border:none; border-radius:var(--radius-sm); font-family:'Inter',sans-serif; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; transition:all .15s; }
+.btn-submit:hover { background:var(--accent-hover); }
+.btn-submit:disabled { background:var(--text-hint); cursor:not-allowed; }
+
+.success-banner { display:none; text-align:center; padding:40px 24px; }
+.success-check { width:56px; height:56px; background:var(--success); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px; }
+.success-banner h3 { font-size:20px; font-weight:600; color:var(--success); margin-bottom:6px; }
+.success-banner p { color:var(--text-muted); margin-bottom:20px; }
+.btn-back { padding:10px 24px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); background:var(--surface); font-family:'Inter',sans-serif; font-size:14px; font-weight:500; cursor:pointer; color:var(--text); transition:all .15s; }
+.btn-back:hover { background:var(--bg); }
+
+/* ADMIN */
+.admin-layout { display:grid; grid-template-columns:210px 1fr; min-height:calc(100vh - 56px); }
+.admin-sidebar { background:var(--surface); border-right:1px solid var(--border); padding:16px 10px; }
+.sidebar-label { font-size:11px; font-weight:600; color:var(--text-hint); text-transform:uppercase; letter-spacing:.07em; padding:0 8px; margin:16px 0 6px; }
+.sidebar-label:first-child { margin-top:0; }
+.sidebar-btn { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:var(--radius-sm); font-size:14px; font-weight:500; color:var(--text-muted); cursor:pointer; border:none; background:none; width:100%; text-align:left; font-family:'Inter',sans-serif; transition:all .12s; }
+.sidebar-btn:hover { background:var(--bg); color:var(--text); }
+.sidebar-btn.active { background:var(--accent-light); color:var(--accent); }
+
+.admin-main { padding:28px; }
+.admin-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; }
+.admin-header h2 { font-size:20px; font-weight:600; }
+.admin-header p { font-size:13px; color:var(--text-muted); margin-top:3px; }
+
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; }
+.stat-label { font-size:12px; color:var(--text-muted); font-weight:500; margin-bottom:6px; }
+.stat-value { font-size:28px; font-weight:600; line-height:1; }
+.stat-value.accent { color:var(--accent); }
+.stat-value.success { color:var(--success); }
+.stat-value.warning { color:var(--warning); }
+.stat-sub { font-size:11px; color:var(--text-hint); margin-top:4px; }
+
+.filters-bar { display:flex; gap:10px; margin-bottom:14px; }
+.filter-input { flex:1; padding:8px 12px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); font-family:'Inter',sans-serif; font-size:14px; outline:none; background:var(--surface); color:var(--text); }
+.filter-input:focus { border-color:var(--accent); }
+.filter-select { padding:8px 12px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); font-family:'Inter',sans-serif; font-size:14px; background:var(--surface); color:var(--text); outline:none; }
+
+.table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.bookings-table { width:100%; border-collapse:collapse; font-size:14px; }
+.bookings-table th { padding:11px 14px; text-align:left; font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; background:var(--bg); border-bottom:1px solid var(--border); white-space:nowrap; }
+.bookings-table td { padding:13px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.bookings-table tr:last-child td { border-bottom:none; }
+.bookings-table tr:hover td { background:#fafaf9; }
+.cell-name { font-weight:500; }
+.cell-sub { color:var(--text-muted); font-size:13px; }
+
+.badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
+.badge-dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.b-new  { background:var(--info-bg); color:var(--info); }
+.b-conf { background:var(--success-bg); color:var(--success); }
+.b-work { background:var(--warning-bg); color:var(--warning); }
+.b-done { background:var(--bg); color:var(--text-muted); }
+.b-cncl { background:#fef2f2; color:#991b1b; }
+
+.action-btn { padding:5px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--surface); font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; color:var(--text); transition:all .12s; }
+.action-btn:hover { background:var(--bg); }
+.action-btn.primary { background:var(--accent); color:white; border-color:var(--accent); }
+.action-btn.primary:hover { background:var(--accent-hover); }
+.action-btn.danger:hover { background:#fef2f2; color:#991b1b; border-color:#fca5a5; }
+
+.empty { text-align:center; padding:48px; color:var(--text-muted); font-size:14px; }
+
+/* MODAL */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; align-items:center; justify-content:center; padding:20px; }
+.overlay.open { display:flex; }
+.modal { background:var(--surface); border-radius:var(--radius); width:100%; max-width:500px; max-height:90vh; overflow-y:auto; }
+.modal-head { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-head h3 { font-size:16px; font-weight:600; }
+.modal-close { background:none; border:none; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:4px; line-height:1; font-size:20px; }
+.modal-close:hover { background:var(--bg); }
+.modal-body { padding:22px; }
+.modal-foot { padding:14px 22px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.detail-item label { font-size:11px; font-weight:600; color:var(--text-hint); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:3px; }
+.detail-item p { font-size:14px; font-weight:500; }
+.full { grid-column:1/-1; }
+.detail-note { background:var(--bg); border-radius:var(--radius-sm); padding:10px 12px; font-size:14px; color:var(--text-muted); font-style:italic; }
+.status-select { width:100%; padding:9px 12px; border:1px solid var(--border-strong); border-radius:var(--radius-sm); font-family:'Inter',sans-serif; font-size:14px; background:var(--surface); color:var(--text); outline:none; margin-top:14px; }
+
+.toast { position:fixed; bottom:20px; right:20px; background:var(--text); color:white; padding:11px 16px; border-radius:var(--radius-sm); font-size:14px; font-weight:500; z-index:300; transform:translateY(60px); opacity:0; transition:all .25s; pointer-events:none; }
+.toast.show { transform:translateY(0); opacity:1; }
+
+@media(max-width:700px) {
+  .admin-layout { grid-template-columns:1fr; }
+  .admin-sidebar { display:none; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .form-two { grid-template-columns:1fr; }
+  .info-strips { grid-template-columns:1fr; }
+  .slots-grid { grid-template-columns:repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">🔧 <span>АвтоСервис</span> Владивосток</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('client',this)">Записаться</button>
+    <button class="nav-tab" onclick="showPage('admin',this)" id="adminTab">
+      Админ <span class="nav-badge" id="newBadge"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── CLIENT ─────────────────────────── -->
+<div class="page active" id="page-client">
+  <div class="client-hero">
+    <h1>Запись на <span>ремонт и ТО</span></h1>
+    <p>Выберите удобное время — подтвердим в течение часа</p>
+    <div class="info-strips">
+      <div class="info-strip"><div class="ico">🕐</div><strong>Пн–Сб 8:00–19:00</strong><span>Воскресенье выходной</span></div>
+      <div class="info-strip"><div class="ico">📍</div><strong>ул. Фадеева, 47</strong><span>Владивосток</span></div>
+      <div class="info-strip"><div class="ico">📞</div><strong>+7 423 200-00-00</strong><span>Или запишитесь онлайн</span></div>
+    </div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-card" id="formCard">
+
+      <div class="form-section-title">Ваши данные</div>
+      <div class="form-row"><label>Имя *</label><input id="f-name" type="text" placeholder="Иван Петров"></div>
+      <div class="form-two">
+        <div class="form-row"><label>Телефон *</label><input id="f-phone" type="tel" placeholder="+7 924 000-00-00"></div>
+        <div class="form-row"><label>Способ связи</label>
+          <select id="f-contact"><option>Звонок</option><option>Telegram</option><option>WhatsApp</option></select>
+        </div>
+      </div>
+
+      <div class="form-section-title">Автомобиль</div>
+      <div class="form-two">
+        <div class="form-row"><label>Марка *</label>
+          <select id="f-brand">
+            <option value="">— выберите —</option>
+            <option>Toyota</option><option>Nissan</option><option>Honda</option>
+            <option>Mazda</option><option>Subaru</option><option>Mitsubishi</option>
+            <option>Lexus</option><option>Infiniti</option><option>Другая</option>
+          </select>
+        </div>
+        <div class="form-row"><label>Модель *</label><input id="f-model" type="text" placeholder="Camry, X-Trail..."></div>
+      </div>
+      <div class="form-two">
+        <div class="form-row"><label>Год</label><input id="f-year" type="number" placeholder="2019" min="1990" max="2026"></div>
+        <div class="form-row"><label>Пробег (км)</label><input id="f-mileage" type="text" placeholder="85 000"></div>
+      </div>
+
+      <div class="form-section-title">Что нужно сделать</div>
+      <div class="form-row"><label>Вид работ *</label>
+        <select id="f-service">
+          <option value="">— выберите —</option>
+          <option>Техническое обслуживание (ТО)</option>
+          <option>Замена масла и фильтров</option>
+          <option>Ремонт ходовой части</option>
+          <option>Тормозная система</option>
+          <option>Двигатель и трансмиссия</option>
+          <option>Электрика и диагностика</option>
+          <option>Кузовной ремонт</option>
+          <option>Шиномонтаж и балансировка</option>
+          <option>Кондиционер</option>
+          <option>Другое</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Комментарий</label>
+        <textarea id="f-comment" placeholder="Стук в передней подвеске при торможении..."></textarea>
+      </div>
+
+      <div class="form-section-title">Выберите дату и время</div>
+      <div class="form-row"><label>Дата *</label>
+        <input id="f-date" type="date" onchange="loadSlots()">
+      </div>
+      <div class="slots-wrap" id="slotsWrap" style="display:none">
+        <label style="font-size:13px;font-weight:500;color:var(--text-muted);display:block;margin-bottom:8px">Свободное время *</label>
+        <div id="slotsContent"></div>
+        <p class="slot-hint" id="slotHint"></p>
+      </div>
+
+      <button class="btn-submit" id="submitBtn" onclick="submitBooking()" disabled>Записаться →</button>
+    </div>
+
+    <div class="success-banner" id="successBanner">
+      <div class="success-check">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 14 11 20 23 8"/></svg>
+      </div>
+      <h3>Заявка принята!</h3>
+      <p>Мы перезвоним для подтверждения в течение часа.</p>
+      <button class="btn-back" onclick="resetForm()">Записать ещё одну машину</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN ──────────────────────────── -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div class="sidebar-label">Записи</div>
+      <button class="sidebar-btn active" onclick="setFilter('all',this)">📋 Все записи</button>
+      <button class="sidebar-btn" onclick="setFilter('new',this)">🔵 Новые</button>
+      <button class="sidebar-btn" onclick="setFilter('today',this)">📅 Сегодня</button>
+      <button class="sidebar-btn" onclick="setFilter('confirmed',this)">✅ Подтверждённые</button>
+      <div class="sidebar-label">Прочее</div>
+      <button class="sidebar-btn" onclick="loadAdmin()">🔄 Обновить</button>
+    </div>
+    <div class="admin-main">
+      <div class="admin-header">
+        <div><h2 id="adminTitle">Все записи</h2><p id="adminSub"></p></div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="filters-bar">
+        <input class="filter-input" id="searchInput" placeholder="Поиск по имени, телефону, авто..." oninput="renderTable()">
+        <select class="filter-select" id="statusFilter" onchange="renderTable()">
+          <option value="">Все статусы</option>
+          <option>Новая</option><option>Подтверждена</option>
+          <option>В работе</option><option>Выполнена</option><option>Отменена</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="bookings-table">
+          <thead><tr>
+            <th>#</th><th>Клиент</th><th>Автомобиль</th>
+            <th>Услуга</th><th>Дата / время</th><th>Статус</th><th></th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL ──────────────────────────── -->
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Запись</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="action-btn danger" onclick="delBooking()">Удалить</button>
+      <button class="action-btn" onclick="closeModal()">Закрыть</button>
+      <button class="action-btn primary" onclick="saveStatus()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allBookings = [];
+let currentFilter = 'all';
+let currentId = null;
+let selectedSlot = null;
+
+const STATUS = {
+  'Новая':        'b-new',
+  'Подтверждена': 'b-conf',
+  'В работе':     'b-work',
+  'Выполнена':    'b-done',
+  'Отменена':     'b-cncl',
+};
+
+// ── UTILS ──
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function fmtDate(s){ if(!s)return'—'; const d=new Date(s+'T00:00:00'); return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}); }
+function decl(n,f){ const c=[2,0,1,1,1,2]; return f[(n%100>4&&n%100<20)?2:c[Math.min(n%10,5)]]; }
+
+// ── PAGE SWITCH ──
+function showPage(p, el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  el.classList.add('active');
+  if(p==='admin') loadAdmin();
+}
+
+// ── SLOTS ──
+async function loadSlots(){
+  const date = document.getElementById('f-date').value;
+  const wrap = document.getElementById('slotsWrap');
+  const content = document.getElementById('slotsContent');
+  const hint = document.getElementById('slotHint');
+  selectedSlot = null;
+  updateSubmitBtn();
+  if(!date){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  content.innerHTML='<p class="slots-loading">Загружаю доступное время...</p>';
+  hint.textContent='';
+  try{
+    const r = await fetch('/api/slots?date='+date);
+    const slots = await r.json();
+    if(!slots.length){
+      content.innerHTML='<p class="slots-empty">В этот день мы не работаем. Выберите другую дату.</p>';
+      return;
+    }
+    const avail = slots.filter(s=>s.available);
+    if(!avail.length){
+      content.innerHTML='<p class="slots-empty">На этот день все места заняты. Выберите другую дату.</p>';
+      return;
+    }
+    content.innerHTML = '<div class="slots-grid">'+slots.map(s=>`
+      <button class="slot-btn" onclick="selectSlot('${s.time}',this)"
+        ${!s.available?'disabled':''}>
+        ${s.time}
+        <span class="slot-sub">${s.available ? (s.free+' '+decl(s.free,['место','места','мест'])) : 'занято'}</span>
+      </button>`).join('')+'</div>';
+    hint.textContent = 'Нажмите на удобное время';
+  }catch(e){
+    content.innerHTML='<p class="slots-empty">Не удалось загрузить расписание.</p>';
+  }
+}
+
+function selectSlot(time, el){
+  document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = time;
+  document.getElementById('slotHint').textContent='Выбрано: '+time;
+  updateSubmitBtn();
+}
+
+function updateSubmitBtn(){
+  document.getElementById('submitBtn').disabled = !selectedSlot;
+}
+
+// ── SUBMIT ──
+async function submitBooking(){
+  const name    = document.getElementById('f-name').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  const brand   = document.getElementById('f-brand').value;
+  const model   = document.getElementById('f-model').value.trim();
+  const service = document.getElementById('f-service').value;
+  const date    = document.getElementById('f-date').value;
+  if(!name||!phone||!brand||!model||!service||!date||!selectedSlot){
+    toast('Заполните все обязательные поля'); return;
+  }
+  const btn = document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent='Отправляем...';
+  try{
+    const r = await fetch('/api/bookings',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name, phone, contact:document.getElementById('f-contact').value,
+        brand, model, year:document.getElementById('f-year').value,
+        mileage:document.getElementById('f-mileage').value,
+        service, comment:document.getElementById('f-comment').value.trim(),
+        date, time:selectedSlot
+      })
+    });
+    const data = await r.json();
+    if(!r.ok){ toast(data.error||'Ошибка'); btn.disabled=false; btn.textContent='Записаться →'; return; }
+    document.getElementById('formCard').style.display='none';
+    document.getElementById('successBanner').style.display='block';
+    updateAdminBadge();
+  }catch(e){
+    toast('Ошибка соединения'); btn.disabled=false; btn.textContent='Записаться →';
+  }
+}
+
+function resetForm(){
+  document.getElementById('formCard').style.display='block';
+  document.getElementById('successBanner').style.display='none';
+  ['f-name','f-phone','f-model','f-year','f-mileage','f-comment','f-date'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('f-brand').selectedIndex=0;
+  document.getElementById('f-service').selectedIndex=0;
+  document.getElementById('slotsWrap').style.display='none';
+  document.getElementById('submitBtn').textContent='Записаться →';
+  selectedSlot=null; updateSubmitBtn();
+}
+
+// ── ADMIN ──
+async function loadAdmin(){
+  try{
+    const [br, sr] = await Promise.all([fetch('/api/bookings'), fetch('/api/stats')]);
+    allBookings = await br.json();
+    const stats = await sr.json();
+    renderStats(stats);
+    renderTable();
+    updateAdminBadge();
+  }catch(e){ toast('Ошибка загрузки данных'); }
+}
+
+function renderStats(s){
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Всего записей</div><div class="stat-value">${s.total}</div><div class="stat-sub">за всё время</div></div>
+    <div class="stat-card"><div class="stat-label">Новые заявки</div><div class="stat-value accent">${s.new}</div><div class="stat-sub">ожидают ответа</div></div>
+    <div class="stat-card"><div class="stat-label">Сегодня</div><div class="stat-value warning">${s.today}</div><div class="stat-sub">визитов</div></div>
+    <div class="stat-card"><div class="stat-label">Выполнено</div><div class="stat-value success">${s.done}</div><div class="stat-sub">завершённых</div></div>
+  `;
+}
+
+function setFilter(f, el){
+  currentFilter=f;
+  document.querySelectorAll('.sidebar-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const titles={'all':'Все записи','new':'Новые заявки','today':'Сегодня','confirmed':'Подтверждённые'};
+  document.getElementById('adminTitle').textContent=titles[f];
+  renderTable();
+}
+
+function getFiltered(){
+  const today=new Date().toISOString().split('T')[0];
+  let list=[...allBookings];
+  if(currentFilter==='new') list=list.filter(b=>b.status==='Новая');
+  if(currentFilter==='today') list=list.filter(b=>b.date===today);
+  if(currentFilter==='confirmed') list=list.filter(b=>b.status==='Подтверждена');
+  const q=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  const st=document.getElementById('statusFilter')?.value||'';
+  if(q) list=list.filter(b=>[b.name,b.phone,b.brand,b.model].some(v=>(v||'').toLowerCase().includes(q)));
+  if(st) list=list.filter(b=>b.status===st);
+  return list;
+}
+
+function renderTable(){
+  const list=getFiltered();
+  const sub=document.getElementById('adminSub');
+  if(sub) sub.textContent=list.length+' '+decl(list.length,['запись','записи','записей']);
+  const tbody=document.getElementById('tbody');
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="7"><div class="empty">Записей не найдено</div></td></tr>'; return; }
+  tbody.innerHTML=list.map(b=>{
+    const cls=STATUS[b.status]||'b-new';
+    return`<tr>
+      <td style="color:var(--text-hint);font-size:13px">#${b.id}</td>
+      <td><div class="cell-name">${esc(b.name)}</div><div class="cell-sub">${esc(b.phone)}</div></td>
+      <td><div class="cell-name">${esc(b.brand)} ${esc(b.model)}</div><div class="cell-sub">${b.year||'—'}</div></td>
+      <td style="font-size:13px;max-width:150px">${esc(b.service)}</td>
+      <td style="font-size:13px;white-space:nowrap">${fmtDate(b.date)}<br><span class="cell-sub">${b.time}</span></td>
+      <td><span class="badge ${cls}"><span class="badge-dot"></span>${b.status}</span></td>
+      <td><button class="action-btn" onclick="openModal(${b.id})">Открыть</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openModal(id){
+  currentId=id;
+  const b=allBookings.find(x=>x.id===id); if(!b)return;
+  document.getElementById('modalTitle').textContent=`#${b.id} — ${b.name}`;
+  const opts=Object.keys(STATUS).map(s=>`<option${s===b.status?' selected':''}>${s}</option>`).join('');
+  document.getElementById('modalBody').innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><label>Клиент</label><p>${esc(b.name)}</p></div>
+      <div class="detail-item"><label>Телефон</label><p style="color:var(--info)">${esc(b.phone)}</p></div>
+      <div class="detail-item"><label>Связь</label><p>${esc(b.contact)}</p></div>
+      <div class="detail-item"><label>Авто</label><p>${esc(b.brand)} ${esc(b.model)} ${b.year||''}</p></div>
+      <div class="detail-item"><label>Пробег</label><p>${b.mileage?b.mileage+' км':'—'}</p></div>
+      <div class="detail-item"><label>Дата и время</label><p>${fmtDate(b.date)}, ${b.time}</p></div>
+      <div class="detail-item full"><label>Услуга</label><p>${esc(b.service)}</p></div>
+      ${b.comment?`<div class="detail-item full"><label>Комментарий</label><div class="detail-note">${esc(b.comment)}</div></div>`:''}
+      <div class="detail-item full"><label>Статус</label>
+        <span class="badge ${STATUS[b.status]}" style="margin-top:4px"><span class="badge-dot"></span>${b.status}</span>
+        <select class="status-select" id="modalStatus">${opts}</select>
+      </div>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function overlayClick(e){ if(e.target===document.getElementById('overlay'))closeModal(); }
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); currentId=null; }
+
+async function saveStatus(){
+  if(!currentId)return;
+  const status=document.getElementById('modalStatus').value;
+  try{
+    await fetch('/api/bookings/'+currentId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    closeModal(); toast('Статус: '+status); loadAdmin();
+  }catch(e){ toast('Ошибка'); }
+}
+
+async function delBooking(){
+  if(!currentId||!confirm('Удалить запись?'))return;
+  try{
+    await fetch('/api/bookings/'+currentId,{method:'DELETE'});
+    closeModal(); toast('Запись удалена'); loadAdmin();
+  }catch(e){ toast('Ошибка'); }
+}
+
+async function updateAdminBadge(){
+  try{
+    const r=await fetch('/api/stats'); const s=await r.json();
+    const badge=document.getElementById('newBadge');
+    if(s.new>0){ badge.textContent=s.new; badge.style.display='inline-flex'; }
+    else{ badge.style.display='none'; }
+  }catch(e){}
+}
+
+// ── INIT ──
+(function(){
+  const today=new Date(); today.setDate(today.getDate()+1);
+  document.getElementById('f-date').min=new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').value=today.toISOString().split('T')[0];
+  updateAdminBadge();
+})();
+</script>
+</body>
+</html>
